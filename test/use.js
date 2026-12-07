@@ -522,6 +522,38 @@ test('`use`', async function (t) {
         }
       }
     )
+
+    await t.test(
+      'should reconfigure plugins: `object` -> `object`, merge without mutating copies',
+      async function () {
+        /** @type {Array<unknown>} */
+        const seen = []
+        const processor = unified().use(change, givenOptions)
+        const otherProcessor = processor()
+
+        otherProcessor.use(change, otherOptions)
+
+        assert.deepEqual(givenOptions, {
+          alpha: 'bravo',
+          charlie: true,
+          delta: 1
+        })
+        assert.deepEqual(processor.attachers[0][1], givenOptions)
+        assert.deepEqual(otherProcessor.attachers[0][1], mergedOptions)
+
+        processor.freeze()
+        otherProcessor.freeze()
+
+        assert.deepEqual(seen, [givenOptions, mergedOptions])
+
+        /**
+         * @param {unknown} options
+         */
+        function change(options) {
+          seen.push(options)
+        }
+      }
+    )
   })
 
   await t.test('reconfigure (to `array`)', async function (t) {
