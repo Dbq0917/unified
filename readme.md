@@ -26,6 +26,7 @@
   * [`processor.parser`](#processorparser)
   * [`processor.process(file[, done])`](#processorprocessfile-done)
   * [`processor.processSync(file)`](#processorprocesssyncfile)
+  * [`processor.processBatchSync(files)`](#processorprocessbatchsyncfiles)
   * [`processor.run(tree[, file][, done])`](#processorruntree-file-done)
   * [`processor.runSync(tree[, file])`](#processorrunsynctree-file)
   * [`processor.stringify(tree[, file])`](#processorstringifytree-file)
@@ -740,6 +741,32 @@ Yields:
     <h1>Hello world!</h1>
   </body>
 </html>
+```
+
+### `processor.processBatchSync(files)`
+
+Process an array of files synchronously in input order.
+
+Each item goes through the same parse, run, and stringify phases as
+[`processor.processSync`](#processorprocesssyncfile). The processor is frozen
+once and its configured parser, transformers, and compiler are reused for every
+item. Processing stops at the first thrown error, so later files are not
+started.
+
+###### Parameters
+
+* `files` (`Array<Compatible | undefined>`) — files to process; each value is
+  accepted as `file` by `processSync`
+
+###### Returns
+
+An array of processed [files][vfile] in the same order as `files`. Read the
+serialized result with `String(file)`.
+
+```js
+const sources = ['第一稿', '第二稿', '第三稿']
+const files = processor.processBatchSync(sources)
+const outputs = files.map((file) => String(file))
 ```
 
 ### `processor.run(tree[, file][, done])`

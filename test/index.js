@@ -8,6 +8,7 @@ import './process-compilers.js'
 import './process-sync.js'
 import './run.js'
 import './run-sync.js'
+import './batch.js'
 import './stringify.js'
 import './use.js'
 /* eslint-enable import/no-unassigned-import */

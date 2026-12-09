@@ -522,6 +522,38 @@ test('`use`', async function (t) {
         }
       }
     )
+
+    await t.test(
+      'should merge object options without mutating a copied processor',
+      async function () {
+        /** @type {Array<unknown>} */
+        const seen = []
+        const sourceOptions = {rule: {enabled: true, mode: 'first'}}
+        const nextOptions = {rule: {mode: 'second', retries: 2}}
+        const mergedOptions = {
+          rule: {enabled: true, mode: 'second', retries: 2}
+        }
+        const processor = unified().use(change, sourceOptions)
+        const copiedProcessor = processor()
+
+        copiedProcessor.use(change, nextOptions)
+
+        assert.deepEqual(sourceOptions, {rule: {enabled: true, mode: 'first'}})
+        assert.equal(processor.attachers[0][1], sourceOptions)
+
+        processor.freeze()
+        copiedProcessor.freeze()
+
+        assert.deepEqual(seen, [sourceOptions, mergedOptions])
+
+        /**
+         * @param {unknown} options
+         */
+        function change(options) {
+          seen.push(options)
+        }
+      }
+    )
   })
 
   await t.test('reconfigure (to `array`)', async function (t) {
